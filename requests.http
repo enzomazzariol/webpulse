@@ -1,0 +1,44 @@
+@base = http://localhost:8080
+@web = https://enzomazzariol.com
+
+### Alta
+POST {{base}}/websites
+Content-Type: application/json
+
+{"url": "{{web}}", "nombre": "Prueba"}
+
+### Listar
+GET {{base}}/websites
+
+### Buscar por dominio
+GET {{base}}/websites/search?domain=enzo
+
+### Crear Website
+POST {{base}}/websites
+Content-Type: application/json
+
+{"url": "{{web}}", "nombre": "Enzo Mazzariol"}
+
+### Auditar (tarda 10-30 s)
+POST {{base}}/audits?url={{web}}
+
+### Histórico
+GET {{base}}/audits?url={{web}}
+
+### Error: duplicada → 409
+POST {{base}}/websites
+Content-Type: application/json
+
+{"url": "{{web}}", "nombre": "Prueba"}
+
+### Error: URL sin http → 400
+POST {{base}}/websites
+Content-Type: application/json
+
+{"url": "example.com", "nombre": "Prueba"}
+
+### Error: no existe → 404
+POST {{base}}/audits?url=https://noexiste.com
+
+### Borrar
+DELETE {{base}}/websites?url={{web}}
