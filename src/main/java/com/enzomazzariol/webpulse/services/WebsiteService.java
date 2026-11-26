@@ -5,23 +5,17 @@ import com.enzomazzariol.webpulse.exceptions.DuplicateUrlException;
 import com.enzomazzariol.webpulse.exceptions.InvalidNameException;
 import com.enzomazzariol.webpulse.exceptions.InvalidUrlException;
 import com.enzomazzariol.webpulse.exceptions.NotExistsException;
+import com.enzomazzariol.webpulse.repositories.WebsiteRepository;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
 import java.util.*;
 
 @Service
 public class WebsiteService {
-    private final Map<String, Website> websites = new LinkedHashMap<>();
+    private final WebsiteRepository websiteRepository;
 
-    public void fillWebsites() {
-        Website sitio1 = new Website("https://enzomazzariol.com", "enzo mazzariol", LocalDate.of(2025, 8, 25));
-        Website sitio2 = new Website("https://google.com", "Mr Google");
-        Website sitio3 = new Website("https://guarapomedia.com", "Guarapo Media LLC", LocalDate.of(2015, 3, 18));
-
-        websites.put(sitio1.getUrl().toLowerCase(), sitio1);
-        websites.put(sitio2.getUrl().toLowerCase(), sitio2);
-        websites.put(sitio3.getUrl().toLowerCase(), sitio3);
+    public WebsiteService(WebsiteRepository websiteRepository){
+        this.websiteRepository = websiteRepository;
     }
 
     public void add(String url, String nombre){
@@ -35,7 +29,7 @@ public class WebsiteService {
         url = url.trim().toLowerCase();
         if (url.isBlank()){
             throw new InvalidUrlException("La url esta vacia");
-        } else if (websites.containsKey(url)) {
+        } else if (websiteRepository.existsByUrl(url)) {
             throw new DuplicateUrlException("Esta url ya existe");
         } else if (!url.startsWith("http://") && !url.startsWith("https://")){
             throw new InvalidUrlException("La url no es valida");
@@ -47,31 +41,28 @@ public class WebsiteService {
         }
 
         Website newWebsite = new Website(url, nombre);
-        websites.put(url, newWebsite);
+        websiteRepository.save(newWebsite);
     }
 
     public List<Website> findAll(){
-       return List.copyOf(websites.values());
+       return List.copyOf(websiteRepository.findAll());
     }
 
     public void remove(String url){
         url = url.trim().toLowerCase();
-        Website deleted = websites.remove(url);
+        Website website = websiteRepository.findByUrl(url).orElseThrow(
+                () -> new NotExistsException("No hay ningun website vinculada con esta url"));
 
-        if(deleted == null) {
-            throw new NotExistsException("La url no existe en la base de datos");
-        }
+        websiteRepository.delete(website);
     }
 
     public List<Website> filterByDomain(String domain){
         String domainNormalized = domain.trim().toLowerCase();
-        return websites.values().stream().filter(w -> w.getUrl().contains(domainNormalized))
-                    .sorted(Comparator.comparing(Website::getFechaAlta))
-                    .toList();
+        return websiteRepository.findByUrlContainingOrderByFechaAltaAsc(domainNormalized);
     }
 
     public Optional<Website> findByUrl(String url){
         String urlNormalize = url.trim().toLowerCase();
-        return Optional.ofNullable(websites.get(urlNormalize));
+        return websiteRepository.findByUrl(urlNormalize);
     }
 }

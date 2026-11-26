@@ -1,5 +1,6 @@
 package com.enzomazzariol.webpulse;
 
+import com.enzomazzariol.webpulse.repositories.WebsiteRepository;
 import com.enzomazzariol.webpulse.services.WebsiteService;
 import com.enzomazzariol.webpulse.exceptions.DuplicateUrlException;
 import com.enzomazzariol.webpulse.exceptions.InvalidNameException;
@@ -7,43 +8,52 @@ import com.enzomazzariol.webpulse.exceptions.InvalidUrlException;
 import com.enzomazzariol.webpulse.exceptions.NotExistsException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 public class WebsiteServiceTest {
 
     /*
     * Patron AAA:
     * Arrange -> Act -> Assert
     * */
+    @Mock WebsiteRepository repo;
     private WebsiteService websiteService;
 
     @BeforeEach
     void setUp(){
-        websiteService = new WebsiteService();
+        websiteService = new WebsiteService(repo);
     }
 
     @Test
-    void add_urlValida_aparece_en_findAll() {
-        // Arrange ya esta en el setup
-        // Act:
-        websiteService.add("https://enzomazzariol.com", "Enzo Mazzariol");
-        List<Website> websites = websiteService.findAll();
-        int total = websites.size();
+    void add_urlValida_guardaEnRepositorio() {
+        websiteService.add("  HTTPS://EnzoMazzariol.com ", "Enzo Mazzariol");
+        ArgumentCaptor<Website> captor = ArgumentCaptor.forClass(Website.class);
+        verify(repo).save(captor.capture());
 
-        // Assert (Comprobar)
-        assertEquals(1, total);
+        Website guardado = captor.getValue();
+        assertEquals("https://enzomazzariol.com", guardado.getUrl());
+        assertEquals("Enzo Mazzariol", guardado.getNombre());
     }
 
     @Test
     void add_urlDuplicada_lanzaDuplicateUrlException(){
-        websiteService.add("https://google.com", "Google");
+        when(repo.existsByUrl("https://google.com")).thenReturn(true);
         assertThrows(DuplicateUrlException.class,
                 () -> websiteService.add("https://google.com", "Google"));
+
+        verify(repo, never()).save(any());
     }
 
     @Test
@@ -72,8 +82,11 @@ public class WebsiteServiceTest {
 
     @Test
     void remove_urlInexistente_lanzaNotExistsException(){
+        when(repo.findByUrl("https://noexisto.com")).thenReturn(Optional.empty());
         assertThrows(NotExistsException.class,
                 () -> websiteService.remove("https://noexisto.com"));
+
+        verify(repo, never()).delete(any());
     }
 
     @Test
@@ -84,47 +97,31 @@ public class WebsiteServiceTest {
 
     @Test
     void find_conUrlInexistente(){
-        websiteService.add("https://google.com", "Google");
-        Optional<Website> website = websiteService.findByUrl("https://noexiste.com");
-        boolean existe = website.isPresent();
-        assertFalse(existe);
+        Optional<Website> website = websiteService.findByUrl("https://x.com");
+        assertFalse(website.isPresent());
     }
 
     @Test
     void remove_borraCorrectamente(){
-        websiteService.add("https://google.com", "google");
+        Website google = new Website("https://google.com", "google");
+        when(repo.findByUrl("https://google.com")).thenReturn(Optional.of(google));
+
         websiteService.remove("https://google.com");
-        Optional<Website> websiteRemoved = websiteService.findByUrl("https://google.com");
-        boolean existe = websiteRemoved.isPresent();
-        assertFalse(existe);
+        verify(repo).delete(google);
     }
 
     @Test
     void findByUrl_urlEnMayusculas_laEncuentraNormalizada() {
-        websiteService.add("HTTPS://X.com", "Twitter");
+        when(repo.findByUrl("https://x.com")).thenReturn(Optional.
+                of(new Website("https://x.com", "X")));
 
-        Optional<Website> newWebsite = websiteService.findByUrl("https://x.com");
-        boolean existe = newWebsite.isPresent();
-
-        assertTrue(existe);
+        Optional<Website> website = websiteService.findByUrl("  HTTPS://X.com ");
+        assertTrue(website.isPresent());
     }
 
     @Test
-    void filterByDomain_filtraYOrdenaPorFecha(){
-        websiteService.add("https://google.com", "Google");
-        websiteService.add("https://enzomazzariol.com", "Enzo Mazzariol");
-        websiteService.add("https://x.com", "X");
-        websiteService.add("https://google-dos.com", "Google 2");
-
-        List<Website> websites = websiteService.findAll();
-        websites.getFirst().setFechaAlta(LocalDate.of(2004, 1, 23));
-        websites.get(1).setFechaAlta(LocalDate.of(2020, 8, 25));
-        websites.get(2).setFechaAlta(LocalDate.of(2008, 7, 28));
-        websites.get(3).setFechaAlta(LocalDate.of(1998, 7, 8));
-
-        List<Website> filtered = websiteService.filterByDomain("google");
-        assertEquals(2, filtered.size());
-        assertEquals("https://google-dos.com", filtered.get(0).getUrl());
-        assertEquals("https://google.com", filtered.get(1).getUrl());
+    void filterByDomain_pasaDominioNormalizado(){
+        websiteService.filterByDomain(" GOOGLE   ");
+        verify(repo).findByUrlContainingOrderByFechaAltaAsc("google");
     }
 }

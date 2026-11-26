@@ -3,7 +3,6 @@ package com.enzomazzariol.webpulse;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -19,10 +18,9 @@ public class Website {
     @Column(nullable = false)
     private String nombre;
 
-    @Column
     private LocalDate fechaAlta;
 
-    protected Website(Long id, String url, String nombre, LocalDate fechaAlta){}
+    protected Website(){}
 
     public Website(String url, String nombre){
         this.url = url.toLowerCase();
@@ -35,6 +33,8 @@ public class Website {
         this.nombre = nombre;
         this.fechaAlta = fechaAlta;
     }
+
+    public Long getId() { return id; }
 
     public String getUrl() {
         return url;

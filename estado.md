@@ -142,6 +142,18 @@
 
 **Siguiente:** semana 6 — JPA/Hibernate: `Website` y `Audit` como entidades, repositorios en vez de `Map`
 
+### 2026-11-22 — Git + JPA (Website) en curso
+
+**Hecho:** repo público en GitHub (`main`, 1 commit, sin secretos; `.claude/settings.local.json` y `.env` en `.gitignore`). JPA + H2 en el `pom`, `show-sql`. `Website` como `@Entity` (id `Long` IDENTITY, `url` unique). `WebsiteRepository` con derived queries. `WebsiteService` usa el repositorio.
+
+**Por corregir:** constructor vacío mal hecho (`protected Website(Long id, ...)` con parámetros → `No default constructor for entity` → 500 al leer); `filterByDomain`/`findByUrl` normalizan pero pasan la variable sin normalizar (regresión); `deleteByUrl` devolviendo `Website` + sin `@Transactional` → mejor `findByUrl().orElseThrow()` + `delete(entity)`; `Map` sobrante; `WebsiteServiceTest` no compila (esperado, pendiente decidir a/b)
+
+**Errores a recordar:** "constructor vacío" = sin parámetros; al cambiar la fuente de datos, revisar que cada método sigue usando la variable normalizada
+
+**2026-11-26 — Website en BD funcionando:** constructor `protected Website() {}`, normalización usada, `remove` con `findByUrl().orElseThrow()` + `delete`, `getId()`. curl: alta 201, listar con `id`, `GOO` encuentra google, auditar en mayúsculas encuentra la web, borrar 200 y repetir 404. Sobran imports (`Transactional` en repo, `LocalDateTime` en `Website`) y `@Column` vacío.
+
+**Siguiente:** reescribir `WebsiteServiceTest` con Mockito (`@Mock` del repositorio, `when/thenReturn`, `verify`) — ahora pasa `null` como repositorio → NPE. Después `@DataJpaTest` para las derived queries.
+
 **Errores a recordar:** una propiedad obligatoria sin valor rompe el arranque de toda la app (y los tests de contexto); no reenviar al cliente los mensajes de errores de terceros
 
 **(Antiguo) Siguiente:** API key en Google Cloud → `application.properties` con `${PAGESPEED_API_KEY}` + `@Value` + query param `key`; `RestClientException` → 502 en `GlobalExceptionHandler`. Menores: `List.copyOf` en el histórico, `audits` `final`, import `Audit` sobrante en el client, `<version>/<scope>` del starter.
