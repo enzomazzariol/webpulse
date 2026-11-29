@@ -68,9 +68,10 @@ public class GlobalExceptionHandler {
         ErrorResponse body = new ErrorResponse(
                 HttpStatus.CONFLICT.value(),
                 "Conflict",
-                er.getMessage(),
+                "El recurso ya existe o entra en conflicto con datos existentes",
                 LocalDateTime.now()
         );
+        log.warn("Error: El recurso ya existe o entra en conflicto con datos existentes ", er);
         return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 }

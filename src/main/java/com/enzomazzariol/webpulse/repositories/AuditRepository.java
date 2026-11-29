@@ -10,5 +10,5 @@ public interface AuditRepository extends JpaRepository<Audit, Long> {
 
     List<Audit> findByWebsiteOrderByFechaDesc(Website website);
 
-    Boolean deleteByWebsite(Website website);
+    int deleteByWebsite(Website website);
 }

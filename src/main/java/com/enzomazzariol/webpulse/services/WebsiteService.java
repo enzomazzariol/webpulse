@@ -7,8 +7,8 @@ import com.enzomazzariol.webpulse.exceptions.InvalidUrlException;
 import com.enzomazzariol.webpulse.exceptions.NotExistsException;
 import com.enzomazzariol.webpulse.repositories.AuditRepository;
 import com.enzomazzariol.webpulse.repositories.WebsiteRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
