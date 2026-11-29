@@ -152,10 +152,28 @@
 
 **2026-11-26 — Website en BD funcionando:** constructor `protected Website() {}`, normalización usada, `remove` con `findByUrl().orElseThrow()` + `delete`, `getId()`. curl: alta 201, listar con `id`, `GOO` encuentra google, auditar en mayúsculas encuentra la web, borrar 200 y repetir 404. Sobran imports (`Transactional` en repo, `LocalDateTime` en `Website`) y `@Column` vacío.
 
-**Siguiente:** reescribir `WebsiteServiceTest` con Mockito (`@Mock` del repositorio, `when/thenReturn`, `verify`) — ahora pasa `null` como repositorio → NPE. Después `@DataJpaTest` para las derived queries.
+**Cerrado (2026-11-26):** `WebsiteServiceTest` reescrito con Mockito: `@ExtendWith(MockitoExtension.class)`, `@Mock WebsiteRepository`, `new WebsiteService(repo)` en `setUp`, `when/thenReturn`, `verify`, `verify(..., never())`, `ArgumentCaptor` (URL normalizada + nombre). 14 tests en verde. Commit `166ff20` subido a GitHub.
+
+**Conceptos nuevos:** mock = dependencia falsa que solo contesta lo que le digas; valores por defecto del mock (`false`, `null`, `Optional.empty()`, lista vacía); con mock se comprueba la interacción (`verify`), no el estado; strict stubs (`UnnecessaryStubbingException`); test unitario (lógica, mock) vs `@DataJpaTest` (consultas reales)
+
+**Errores a recordar:** seguir pensando con el `Map` (llamar a `add` para "meter datos" en un mock); `when` dentro de la lambda de `assertThrows`; stubbear un método que el servicio no usa (`existsByUrl` en vez de `findByUrl`); intercambiar el cuerpo de dos tests y no el assert
+
+**Siguiente:** `Audit` como entidad con `@ManyToOne` a `Website` + `AuditRepository`; luego `@DataJpaTest`
+
+**Audit en BD, revisión 1:** paquete `entities` (`Website`, `Audit`), `AuditResponse` record, `AuditRepository`, `AuditServiceTest`. Fallos: `@JoinColumn(name = "id")` choca con el `id` propio → la app no arranca (`Column 'id' is duplicated`); `findByAudit...` (Audit no tiene campo `audit`) devolviendo `AuditResponse`; `Audit` sin getters; POST devuelve la entidad; en el test `WebsiteService` no es `@Mock` → NPE; falta el test del score.
+
+**Errores a recordar:** el nombre de la columna FK no puede ser el de la PK propia (`website_id`); en derived queries el nombre va por el **campo** de la entidad (`findByWebsite`); toda dependencia del servicio en un test unitario es un mock, también los servicios
 
 **Errores a recordar:** una propiedad obligatoria sin valor rompe el arranque de toda la app (y los tests de contexto); no reenviar al cliente los mensajes de errores de terceros
 
 **(Antiguo) Siguiente:** API key en Google Cloud → `application.properties` con `${PAGESPEED_API_KEY}` + `@Value` + query param `key`; `RestClientException` → 502 en `GlobalExceptionHandler`. Menores: `List.copyOf` en el histórico, `audits` `final`, import `Audit` sobrante en el client, `<version>/<scope>` del starter.
 
 **Errores a recordar:** mover una línea cambia el orden de las reglas (normalizar después de validar); cualquier método sobre `null` lanza NPE, no solo `trim()`; ejecutar los tests antes de decir "arreglado"
+
+**Cerrado (2026-11-27):** `Audit` en BD. `@ManyToOne` + `@JoinColumn(name = "website_id")`, `fecha` `LocalDateTime`, `AuditResponse.from(Audit)` + `stream().map(AuditResponse::from).toList()`. `AuditServiceTest` con 3 mocks: web inexistente → `NotExistsException`, score `0.87` → `87` + `verify(repo).save(any())`. 16 tests en verde.
+
+**Conceptos nuevos:** método factoría `static from(...)` en el record (conversión entidad → DTO en un solo sitio); method reference `X::from` = `a -> X.from(a)`; `when` solo sobre mocks y siempre con `thenReturn` (si no, `UnfinishedStubbing`); un `when` por cada mock cuyo resultado usa el código; clave foránea: borrar el padre con hijos → violación de FK → 500
+
+**Errores a recordar:** cambiar el tipo para que compile en vez de corregir el dato (fecha de alta ≠ fecha de auditoría; `LocalDate` pierde el orden dentro del día); derived query con un campo que la entidad no tiene (`findByUrl` en `Audit`) tumba el arranque; stubbear la clase que pruebas
+
+**Siguiente:** arreglar el 500 al borrar una web con auditorías; PostgreSQL con Docker Compose + Flyway (fuera H2 y `ddl-auto`)

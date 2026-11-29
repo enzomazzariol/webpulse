@@ -1,11 +1,13 @@
 package com.enzomazzariol.webpulse.services;
 
-import com.enzomazzariol.webpulse.Website;
+import com.enzomazzariol.webpulse.entities.Website;
 import com.enzomazzariol.webpulse.exceptions.DuplicateUrlException;
 import com.enzomazzariol.webpulse.exceptions.InvalidNameException;
 import com.enzomazzariol.webpulse.exceptions.InvalidUrlException;
 import com.enzomazzariol.webpulse.exceptions.NotExistsException;
+import com.enzomazzariol.webpulse.repositories.AuditRepository;
 import com.enzomazzariol.webpulse.repositories.WebsiteRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -13,9 +15,11 @@ import java.util.*;
 @Service
 public class WebsiteService {
     private final WebsiteRepository websiteRepository;
+    private final AuditRepository auditRepository;
 
-    public WebsiteService(WebsiteRepository websiteRepository){
+    public WebsiteService(WebsiteRepository websiteRepository, AuditRepository auditRepository){
         this.websiteRepository = websiteRepository;
+        this.auditRepository = auditRepository;
     }
 
     public void add(String url, String nombre){
@@ -48,11 +52,13 @@ public class WebsiteService {
        return List.copyOf(websiteRepository.findAll());
     }
 
+    @Transactional
     public void remove(String url){
         url = url.trim().toLowerCase();
         Website website = websiteRepository.findByUrl(url).orElseThrow(
                 () -> new NotExistsException("No hay ningun website vinculada con esta url"));
 
+        auditRepository.deleteByWebsite(website);
         websiteRepository.delete(website);
     }
 

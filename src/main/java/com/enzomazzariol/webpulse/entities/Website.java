@@ -1,8 +1,9 @@
-package com.enzomazzariol.webpulse;
+package com.enzomazzariol.webpulse.entities;
 
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Objects;
 
 @Entity
@@ -18,17 +19,17 @@ public class Website {
     @Column(nullable = false)
     private String nombre;
 
-    private LocalDate fechaAlta;
+    private LocalDateTime fechaAlta;
 
     protected Website(){}
 
     public Website(String url, String nombre){
         this.url = url.toLowerCase();
         this.nombre = nombre;
-        this.fechaAlta = LocalDate.now();
+        this.fechaAlta = LocalDateTime.now();
     }
 
-    public Website(String url, String nombre, LocalDate fechaAlta){
+    public Website(String url, String nombre, LocalDateTime fechaAlta){
         this.url = url.toLowerCase();
         this.nombre = nombre;
         this.fechaAlta = fechaAlta;
@@ -52,11 +53,11 @@ public class Website {
         this.nombre = nombre;
     }
 
-    public LocalDate getFechaAlta() {
+    public LocalDateTime getFechaAlta() {
         return fechaAlta;
     }
 
-    public void setFechaAlta(LocalDate fechaAlta) {
+    public void setFechaAlta(LocalDateTime fechaAlta) {
         this.fechaAlta = fechaAlta;
     }
 

@@ -1,5 +1,7 @@
 package com.enzomazzariol.webpulse;
 
+import com.enzomazzariol.webpulse.entities.Website;
+import com.enzomazzariol.webpulse.repositories.AuditRepository;
 import com.enzomazzariol.webpulse.repositories.WebsiteRepository;
 import com.enzomazzariol.webpulse.services.WebsiteService;
 import com.enzomazzariol.webpulse.exceptions.DuplicateUrlException;
@@ -13,8 +15,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,10 +30,11 @@ public class WebsiteServiceTest {
     * */
     @Mock WebsiteRepository repo;
     private WebsiteService websiteService;
+    @Mock private AuditRepository auditRepository;
 
     @BeforeEach
     void setUp(){
-        websiteService = new WebsiteService(repo);
+        websiteService = new WebsiteService(repo, auditRepository);
     }
 
     @Test
@@ -86,6 +87,7 @@ public class WebsiteServiceTest {
         assertThrows(NotExistsException.class,
                 () -> websiteService.remove("https://noexisto.com"));
 
+        verify(auditRepository, never()).deleteByWebsite(any());
         verify(repo, never()).delete(any());
     }
 
@@ -107,6 +109,7 @@ public class WebsiteServiceTest {
         when(repo.findByUrl("https://google.com")).thenReturn(Optional.of(google));
 
         websiteService.remove("https://google.com");
+        verify(auditRepository).deleteByWebsite(google);
         verify(repo).delete(google);
     }
 

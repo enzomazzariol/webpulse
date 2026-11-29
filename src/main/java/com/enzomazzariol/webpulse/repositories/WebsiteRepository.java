@@ -1,6 +1,6 @@
 package com.enzomazzariol.webpulse.repositories;
 
-import com.enzomazzariol.webpulse.Website;
+import com.enzomazzariol.webpulse.entities.Website;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

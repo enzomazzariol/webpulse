@@ -1,6 +1,6 @@
 package com.enzomazzariol.webpulse.controllers;
 
-import com.enzomazzariol.webpulse.Website;
+import com.enzomazzariol.webpulse.entities.Website;
 import com.enzomazzariol.webpulse.dtos.NuevaWebsite;
 import com.enzomazzariol.webpulse.services.WebsiteService;
 import org.springframework.http.HttpStatus;
