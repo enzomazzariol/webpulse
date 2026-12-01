@@ -22,11 +22,11 @@ public class WebsiteService {
         this.auditRepository = auditRepository;
     }
 
-    public void add(String url, String nombre){
+    public void add(String url, String name){
 
         if(url == null){
             throw new InvalidUrlException("la url es obligatoria");
-        } else if (nombre == null) {
+        } else if (name == null) {
             throw new InvalidNameException("El nombre es obligatorio");
         }
 
@@ -39,12 +39,12 @@ public class WebsiteService {
             throw new InvalidUrlException("La url no es valida");
         }
 
-        nombre = nombre.trim();
-        if( nombre.isBlank()){
+        name = name.trim();
+        if( name.isBlank()){
             throw new InvalidNameException("El nombre esta vacio");
         }
 
-        Website newWebsite = new Website(url, nombre);
+        Website newWebsite = new Website(url, name);
         websiteRepository.save(newWebsite);
     }
 
@@ -64,7 +64,7 @@ public class WebsiteService {
 
     public List<Website> filterByDomain(String domain){
         String domainNormalized = domain.trim().toLowerCase();
-        return websiteRepository.findByUrlContainingOrderByFechaAltaAsc(domainNormalized);
+        return websiteRepository.findByUrlContainingOrderByCreatedAtAsc(domainNormalized);
     }
 
     public Optional<Website> findByUrl(String url){

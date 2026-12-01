@@ -2,7 +2,6 @@ package com.enzomazzariol.webpulse.entities;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,7 +10,9 @@ public class Audit {
     private Long id;
 
     private int score;
-    private LocalDateTime fecha;
+
+    @Column(name = "audited_at")
+    private LocalDateTime auditedAt;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "website_id")
@@ -22,9 +23,14 @@ public class Audit {
     public Audit(Website website, int score){
         this.website = website;
         this.score = score;
-        this.fecha = LocalDateTime.now();
+        this.auditedAt = LocalDateTime.now();
     }
 
+    public Audit(Website website, int score, LocalDateTime auditedAt){
+        this.website = website;
+        this.score = score;
+        this.auditedAt = auditedAt;
+    }
     public Long getId() {
         return id;
     }
@@ -33,8 +39,8 @@ public class Audit {
         return score;
     }
 
-    public LocalDateTime getFecha() {
-        return fecha;
+    public LocalDateTime getAuditedAt() {
+        return auditedAt;
     }
 
     public Website getWebsite() {

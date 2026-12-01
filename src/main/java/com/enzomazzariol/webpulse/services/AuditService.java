@@ -37,7 +37,7 @@ public class AuditService {
         Audit audit = new Audit(website, scoreNumber);
         auditRepository.save(audit);
 
-        return new AuditResponse(website.getUrl(), scoreNumber, audit.getFecha());
+        return new AuditResponse(website.getUrl(), scoreNumber, audit.getAuditedAt());
     }
 
     public List<AuditResponse> getHistoricAudit(String url){
@@ -45,7 +45,7 @@ public class AuditService {
                 .orElseThrow(() -> new NotExistsException("Este website no existe"));
 
         log.info("Obteniendo el historico de análisis de {}", website.getUrl());
-        List<Audit> audits = auditRepository.findByWebsiteOrderByFechaDesc(website);
+        List<Audit> audits = auditRepository.findByWebsiteOrderByAuditedAtDesc(website);
         return audits.stream().map(AuditResponse::from).toList();
     }
 }

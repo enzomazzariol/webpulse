@@ -2,7 +2,6 @@ package com.enzomazzariol.webpulse.entities;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -17,22 +16,23 @@ public class Website {
     private String url;
 
     @Column(nullable = false)
-    private String nombre;
+    private String name;
 
-    private LocalDateTime fechaAlta;
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
 
     protected Website(){}
 
-    public Website(String url, String nombre){
+    public Website(String url, String name){
         this.url = url.toLowerCase();
-        this.nombre = nombre;
-        this.fechaAlta = LocalDateTime.now();
+        this.name = name;
+        this.createdAt = LocalDateTime.now();
     }
 
-    public Website(String url, String nombre, LocalDateTime fechaAlta){
+    public Website(String url, String name, LocalDateTime createdAt){
         this.url = url.toLowerCase();
-        this.nombre = nombre;
-        this.fechaAlta = fechaAlta;
+        this.name = name;
+        this.createdAt = createdAt;
     }
 
     public Long getId() { return id; }
@@ -45,26 +45,26 @@ public class Website {
         this.url = url.toLowerCase();
     }
 
-    public String getNombre() {
-        return nombre;
+    public String getName() {
+        return name;
     }
 
-    public void setNombre(String nombre){
-        this.nombre = nombre;
+    public void setName(String name){
+        this.name = name;
     }
 
-    public LocalDateTime getFechaAlta() {
-        return fechaAlta;
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
-    public void setFechaAlta(LocalDateTime fechaAlta) {
-        this.fechaAlta = fechaAlta;
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     @Override
     public String toString() {
         return "Sitio: " +
-                "url: " + this.getUrl() + " | nombre: " + this.getNombre() + " | fecha alta: " + this.getFechaAlta();
+                "url: " + this.getUrl() + " | name: " + this.getName() + " | created at: " + this.getCreatedAt();
     }
 
     @Override

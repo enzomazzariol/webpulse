@@ -12,5 +12,5 @@ public interface WebsiteRepository extends JpaRepository<Website, Long> {
 
     Optional<Website> findByUrl(String url);
 
-    List<Website> findByUrlContainingOrderByFechaAltaAsc(String domain);
+    List<Website> findByUrlContainingOrderByCreatedAtAsc(String domain);
 }

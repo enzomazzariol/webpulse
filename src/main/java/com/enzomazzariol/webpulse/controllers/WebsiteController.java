@@ -1,7 +1,7 @@
 package com.enzomazzariol.webpulse.controllers;
 
 import com.enzomazzariol.webpulse.entities.Website;
-import com.enzomazzariol.webpulse.dtos.NuevaWebsite;
+import com.enzomazzariol.webpulse.dtos.CreateWebsiteRequest;
 import com.enzomazzariol.webpulse.services.WebsiteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -30,8 +30,8 @@ public class WebsiteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    void crear(@RequestBody NuevaWebsite website){
-        websiteService.add(website.url(), website.nombre());
+    void crear(@RequestBody CreateWebsiteRequest website){
+        websiteService.add(website.url(), website.name());
     }
 
     @DeleteMapping

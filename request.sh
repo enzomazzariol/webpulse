@@ -8,7 +8,7 @@ WEB=${1:-https://example.com}
 echo "\n--- Alta"
 curl -s -w "  [%{http_code}]\n" -X POST "$BASE/websites" \
   -H "Content-Type: application/json" \
-  -d "{\"url\":\"$WEB\",\"nombre\":\"Prueba\"}"
+  -d "{\"url\":\"$WEB\",\"name\":\"Prueba\"}"
 
 echo "\n--- Listar"
 curl -s -w "  [%{http_code}]\n" "$BASE/websites"
@@ -24,9 +24,9 @@ curl -s -w "  [%{http_code}]\n" "$BASE/audits?url=$WEB"
 
 echo "\n--- Errores esperados"
 curl -s -w "  [%{http_code}] ← duplicada, debe ser 409\n" -X POST "$BASE/websites" \
-  -H "Content-Type: application/json" -d "{\"url\":\"$WEB\",\"nombre\":\"Prueba\"}"
+  -H "Content-Type: application/json" -d "{\"url\":\"$WEB\",\"name\":\"Prueba\"}"
 curl -s -w "  [%{http_code}] ← URL sin http, debe ser 400\n" -X POST "$BASE/websites" \
-  -H "Content-Type: application/json" -d '{"url":"example.com","nombre":"Prueba"}'
+  -H "Content-Type: application/json" -d '{"url":"example.com","name":"Prueba"}'
 curl -s -w "  [%{http_code}] ← no existe, debe ser 404\n" -X POST "$BASE/audits?url=https://noexiste.com"
 
 echo "\n--- Borrar"

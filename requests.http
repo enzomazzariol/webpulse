@@ -5,7 +5,7 @@
 POST {{base}}/websites
 Content-Type: application/json
 
-{"url": "{{web}}", "nombre": "Prueba"}
+{"url": "{{web}}", "name": "Prueba"}
 
 ### Listar
 GET {{base}}/websites
@@ -17,7 +17,7 @@ GET {{base}}/websites/search?domain=enzo
 POST {{base}}/websites
 Content-Type: application/json
 
-{"url": "{{web}}", "nombre": "Enzo Mazzariol"}
+{"url": "{{web}}", "name": "Enzo Mazzariol"}
 
 ### Auditar (tarda 10-30 s)
 POST {{base}}/audits?url={{web}}
@@ -29,13 +29,13 @@ GET {{base}}/audits?url={{web}}
 POST {{base}}/websites
 Content-Type: application/json
 
-{"url": "{{web}}", "nombre": "Prueba"}
+{"url": "{{web}}", "name": "Prueba"}
 
 ### Error: URL sin http → 400
 POST {{base}}/websites
 Content-Type: application/json
 
-{"url": "example.com", "nombre": "Prueba"}
+{"url": "example.com", "name": "Prueba"}
 
 ### Error: no existe → 404
 POST {{base}}/audits?url=https://noexiste.com

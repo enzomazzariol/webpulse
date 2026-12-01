@@ -177,3 +177,11 @@
 **Errores a recordar:** cambiar el tipo para que compile en vez de corregir el dato (fecha de alta ≠ fecha de auditoría; `LocalDate` pierde el orden dentro del día); derived query con un campo que la entidad no tiene (`findByUrl` en `Audit`) tumba el arranque; stubbear la clase que pruebas
 
 **Siguiente:** arreglar el 500 al borrar una web con auditorías; PostgreSQL con Docker Compose + Flyway (fuera H2 y `ddl-auto`)
+
+**Cerrado (2026-11-29):** DELETE de web con auditorías. `WebsiteService` inyecta `AuditRepository` (no `AuditService`: dependencia circular), `remove` con `@Transactional` de Spring: `deleteByWebsite` + `delete`. `DataIntegrityViolationException` → 409 genérico + `log.warn`. Tests con `verify`/`never()`. Commits `66df4f9`, `5978250`.
+
+**Conceptos nuevos:** dependencia circular (A necesita B y B necesita A → no arranca con constructor); integridad en la BD (FK, la BD protege) vs política en Java (qué hacer con el histórico, Java decide); `@Transactional` en el servicio = todas las operaciones o ninguna (rollback); el tipo de retorno de una derived query cambia su comportamiento
+
+**Errores a recordar:** `Boolean deleteByWebsite` → con 2+ auditorías `IncorrectResultSizeDataAccessException` (usar `void`/`int`/`long`); los mocks no detectan errores del repositorio (eso es `@DataJpaTest`); `er.getMessage()` al cliente filtra SQL; el botón verde del IDE no tiene las variables de la terminal
+
+**Siguiente:** PostgreSQL con Docker Compose + Flyway

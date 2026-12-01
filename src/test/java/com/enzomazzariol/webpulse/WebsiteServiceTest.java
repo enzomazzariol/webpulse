@@ -45,7 +45,7 @@ public class WebsiteServiceTest {
 
         Website guardado = captor.getValue();
         assertEquals("https://enzomazzariol.com", guardado.getUrl());
-        assertEquals("Enzo Mazzariol", guardado.getNombre());
+        assertEquals("Enzo Mazzariol", guardado.getName());
     }
 
     @Test
@@ -70,7 +70,7 @@ public class WebsiteServiceTest {
     }
 
     @Test
-    void add_nullNombre_lanzaInvalidNameException(){
+    void add_nullName_lanzaInvalidNameException(){
         assertThrows(InvalidNameException.class,
                 () -> websiteService.add("https://google.com", null));
     }
@@ -125,6 +125,6 @@ public class WebsiteServiceTest {
     @Test
     void filterByDomain_pasaDominioNormalizado(){
         websiteService.filterByDomain(" GOOGLE   ");
-        verify(repo).findByUrlContainingOrderByFechaAltaAsc("google");
+        verify(repo).findByUrlContainingOrderByCreatedAtAsc("google");
     }
 }

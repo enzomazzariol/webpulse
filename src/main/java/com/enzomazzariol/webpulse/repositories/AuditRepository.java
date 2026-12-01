@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface AuditRepository extends JpaRepository<Audit, Long> {
 
-    List<Audit> findByWebsiteOrderByFechaDesc(Website website);
+    List<Audit> findByWebsiteOrderByAuditedAtDesc(Website website);
 
     int deleteByWebsite(Website website);
 }
