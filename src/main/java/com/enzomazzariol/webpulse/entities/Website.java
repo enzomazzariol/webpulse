@@ -24,13 +24,13 @@ public class Website {
     protected Website(){}
 
     public Website(String url, String name){
-        this.url = url.toLowerCase();
+        this.url = url;
         this.name = name;
         this.createdAt = LocalDateTime.now();
     }
 
     public Website(String url, String name, LocalDateTime createdAt){
-        this.url = url.toLowerCase();
+        this.url = url;
         this.name = name;
         this.createdAt = createdAt;
     }

@@ -92,9 +92,9 @@ public class WebsiteServiceTest {
     }
 
     @Test
-    void add_urlSinHTTPS_lanzaInvalidUrlException() {
+    void add_urlConDiferenteEsquema_lanzaInvalidUrlException() {
         assertThrows(InvalidUrlException.class,
-                () -> websiteService.add("google.com", "google"));
+                () -> websiteService.add("ftp://web.com", "google"));
     }
 
     @Test
@@ -126,5 +126,52 @@ public class WebsiteServiceTest {
     void filterByDomain_pasaDominioNormalizado(){
         websiteService.filterByDomain(" GOOGLE   ");
         verify(repo).findByUrlContainingOrderByCreatedAtAsc("google");
+    }
+
+    // TDD con Normalizacion de URL
+    @Test
+    void add_sinEsquema_anadeHttps(){
+        websiteService.add("enzomazzariol.com", "Enzo Mazzariol");
+        ArgumentCaptor<Website> captor = ArgumentCaptor.forClass(Website.class);
+        verify(repo).save(captor.capture());
+
+        Website guardado = captor.getValue();
+
+        assertEquals("https://enzomazzariol.com", guardado.getUrl());
+    }
+
+    @Test
+    void urlDuplicadaConYSinEsquema(){
+        when(repo.existsByUrl("https://enzomazzariol.com")).thenReturn(true);
+        assertThrows(DuplicateUrlException.class,
+                () -> websiteService.add("enzomazzariol.com", "Enzo"));
+    }
+
+    @Test
+    void add_urlConBarraAlFinal(){
+        websiteService.add("https://google.com/", "google");
+        ArgumentCaptor<Website> captor = ArgumentCaptor.forClass(Website.class);
+        verify(repo).save(captor.capture());
+
+        Website guardado = captor.getValue();
+
+        assertEquals("https://google.com", guardado.getUrl());
+    }
+
+    @Test
+    void addUrlConPaginaInterna(){
+        websiteService.add("https://web.com/About", "Web");
+        ArgumentCaptor<Website> captor = ArgumentCaptor.forClass(Website.class);
+        verify(repo).save(captor.capture());
+
+        Website guardado = captor.getValue();
+
+        assertEquals("https://web.com/About", guardado.getUrl());
+    }
+
+    @Test
+    void addUrlConSoloElEsquema(){
+        assertThrows(InvalidUrlException.class,
+                () -> websiteService.add("https://", "google"));
     }
 }
